@@ -34,8 +34,23 @@ return new class extends Migration
             $table->index(['tenant_id', 'case_id']);
         });
 
-        // ── Tasks / checklists per case ───────────────────────────────────────
-        DB::statement("CREATE TYPE task_status AS ENUM ('pending', 'in_progress', 'completed', 'cancelled')");
+    DB::statement("
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM pg_type
+        WHERE typname = 'task_status'
+    ) THEN
+        CREATE TYPE task_status AS ENUM (
+            'pending',
+            'in_progress',
+            'completed',
+            'cancelled'
+        );
+    END IF;
+END $$;
+");
 
         Schema::create('case_tasks', function (Blueprint $table) {
             $table->uuid('id')->primary()->default(DB::raw('gen_random_uuid()'));

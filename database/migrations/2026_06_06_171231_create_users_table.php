@@ -9,14 +9,24 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // PostgreSQL enum type for user roles
-        DB::statement("CREATE TYPE user_role AS ENUM (
+     DB::statement("
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM pg_type
+        WHERE typname = 'user_role'
+    ) THEN
+        CREATE TYPE user_role AS ENUM (
             'super_admin',
             'firm_admin',
             'lawyer',
             'staff',
             'client'
-        )");
+        );
+    END IF;
+END$$;
+");
 
         Schema::create('users', function (Blueprint $table) {
             $table->uuid('id')->primary()->default(DB::raw('gen_random_uuid()'));

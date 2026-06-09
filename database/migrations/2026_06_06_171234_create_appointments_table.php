@@ -9,13 +9,24 @@ return new class extends Migration
 {
     public function up(): void
     {
-        DB::statement("CREATE TYPE appointment_status AS ENUM (
+     DB::statement("
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM pg_type
+        WHERE typname = 'appointment_status'
+    ) THEN
+        CREATE TYPE appointment_status AS ENUM (
             'scheduled',
             'confirmed',
             'completed',
             'cancelled',
             'no_show'
-        )");
+        );
+    END IF;
+END $$;
+");
 
         Schema::create('appointments', function (Blueprint $table) {
             $table->uuid('id')->primary()->default(DB::raw('gen_random_uuid()'));

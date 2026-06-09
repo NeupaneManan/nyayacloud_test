@@ -9,9 +9,27 @@ return new class extends Migration
 {
     public function up(): void
     {
-        DB::statement("CREATE TYPE gender_type AS ENUM ('male', 'female', 'other')");
-        DB::statement("CREATE TYPE language_pref AS ENUM ('en', 'ne')"); // English / Nepali
+        DB::statement("
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_type WHERE typname = 'gender_type'
+    ) THEN
+        CREATE TYPE gender_type AS ENUM ('male', 'female', 'other');
+    END IF;
+END $$;
+");
 
+DB::statement("
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_type WHERE typname = 'language_pref'
+    ) THEN
+        CREATE TYPE language_pref AS ENUM ('en', 'ne');
+    END IF;
+END $$;
+");
         Schema::create('clients', function (Blueprint $table) {
             $table->uuid('id')->primary()->default(DB::raw('gen_random_uuid()'));
             $table->foreignUuid('tenant_id')->constrained('tenants')->cascadeOnDelete();
@@ -29,7 +47,7 @@ return new class extends Migration
             $table->index('tenant_id');
         });
 
-        DB::statement("ALTER TABLE clients ADD COLUMN gender gender_type NULLABLE");
+        DB::statement("ALTER TABLE clients ADD COLUMN gender gender_type NULL");
         DB::statement("ALTER TABLE clients ADD COLUMN language_pref language_pref NOT NULL DEFAULT 'en'");
     }
 

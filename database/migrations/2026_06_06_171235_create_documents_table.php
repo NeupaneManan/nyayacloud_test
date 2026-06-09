@@ -9,7 +9,13 @@ return new class extends Migration
 {
     public function up(): void
     {
-        DB::statement("CREATE TYPE doc_category AS ENUM (
+      DB::statement("
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_type WHERE typname = 'doc_category'
+    ) THEN
+        CREATE TYPE doc_category AS ENUM (
             'pleading',
             'evidence',
             'court_order',
@@ -17,9 +23,25 @@ return new class extends Migration
             'contract',
             'identity',
             'other'
-        )");
+        );
+    END IF;
+END $$;
+");
 
-        DB::statement("CREATE TYPE doc_permission AS ENUM ('view', 'download', 'edit')");
+        DB::statement("
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_type WHERE typname = 'doc_permission'
+    ) THEN
+        CREATE TYPE doc_permission AS ENUM (
+            'view',
+            'download',
+            'edit'
+        );
+    END IF;
+END $$;
+");
 
         Schema::create('documents', function (Blueprint $table) {
             $table->uuid('id')->primary()->default(DB::raw('gen_random_uuid()'));

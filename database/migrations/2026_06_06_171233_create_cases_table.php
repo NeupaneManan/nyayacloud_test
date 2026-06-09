@@ -9,15 +9,41 @@ return new class extends Migration
 {
     public function up(): void
     {
-        DB::statement("CREATE TYPE case_status AS ENUM (
+      DB::statement("
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM pg_type
+        WHERE typname = 'case_status'
+    ) THEN
+        CREATE TYPE case_status AS ENUM (
             'open',
             'in_progress',
             'adjourned',
             'closed',
             'dismissed'
-        )");
-
-        DB::statement("CREATE TYPE case_priority AS ENUM ('low', 'medium', 'high', 'urgent')");
+        );
+    END IF;
+END $$;
+");
+DB::statement("
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM pg_type
+        WHERE typname = 'case_priority'
+    ) THEN
+        CREATE TYPE case_priority AS ENUM (
+            'low',
+            'medium',
+            'high',
+            'urgent'
+        );
+    END IF;
+END $$;
+");
 
         Schema::create('cases', function (Blueprint $table) {
             $table->uuid('id')->primary()->default(DB::raw('gen_random_uuid()'));

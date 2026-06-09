@@ -9,12 +9,23 @@ return new class extends Migration
 {
     public function up(): void
     {
-        DB::statement("CREATE TYPE hearing_status AS ENUM (
+       DB::statement("
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM pg_type
+        WHERE typname = 'hearing_status'
+    ) THEN
+        CREATE TYPE hearing_status AS ENUM (
             'scheduled',
             'held',
             'adjourned',
             'cancelled'
-        )");
+        );
+    END IF;
+END $$;
+");
 
         // ── Court hearings ────────────────────────────────────────────────────
         Schema::create('hearings', function (Blueprint $table) {

@@ -18,7 +18,6 @@ return new class extends Migration
             $table->uuid('model_id')->nullable();
             $table->jsonb('old_values')->nullable();
             $table->jsonb('new_values')->nullable();
-            $table->inet('ip_address')->nullable();
             $table->timestamp('created_at')->useCurrent();
 
             $table->index('tenant_id');
